@@ -188,10 +188,10 @@ function nudgeLabel(){$('nudge').textContent=S.h>=TIPS.length?'Read the tips aga
 function hard(g){for(const p of S.g){const s=score(p,goal());for(let i=0;i<5;i++)if(s[i]==='g'&&g[i]!==p[i])return `Letter ${i+1} must be ${p[i].toUpperCase()}`;
  for(const c of new Set(p)){const n=[...p].filter((x,i)=>x===c&&s[i]!=='x').length;if([...g].filter(x=>x===c).length<n)return `Your guess must use ${n>1?n+' × ':''}${c.toUpperCase()}`}}return ''}
 
-// One minute a round. S.x = when this round ends; no S.x means the start screen is showing
-const TITLE='Helen’s Gift Hunt',ROUND=60000,WHY={time:'Time’s up!',tries:'Out of tries!'};let why='',round=0;
+// 40 seconds a word, one minute for the code. S.x = when this round ends; no S.x means the start screen is showing
+const TITLE='Helen’s Gift Hunt',WORD=40000,CODE=60000,WHY={time:'Time’s up!',tries:'Out of tries!'};let why='',round=0;
 function wipe(w){round++;busy=false;why=w;cur='';at=0;S.x=0;S.g=[];delete S.a;save();msg('');giggle();draw();scrollTo(0,0)}
-$('start').onclick=()=>{why='';S.g=[];delete S.a;cur='';at=0;S.x=Date.now()+ROUND;save();music();msg('');draw();clock();scrollTo(0,0)};
+$('start').onclick=()=>{why='';S.g=[];delete S.a;cur='';at=0;S.x=Date.now()+(P.c?CODE:WORD);save();music();msg('');draw();clock();scrollTo(0,0)};
 function clock(){if(S.d||!S.x)return;const s=Math.ceil((S.x-Date.now())/1000);if(s<=0)return wipe('time');$('time').textContent=`0:${String(s).padStart(2,'0')}`.replace('0:60','1:00');$('time').classList.toggle('low',s<=10)}
 setInterval(clock,200);
 if(!S.d&&S.x&&S.x<=Date.now()){S.x=0;S.g=[];delete S.a;why='time';save()}
@@ -216,13 +216,13 @@ function finale(){$('fint').textContent=P.l;if(!finu)finu=URL.createObjectURL(ne
 
 function draw(){const d=!!S.d,last=S.n===N-1;const gate=!d&&!S.x,on=!d&&!gate;document.body.classList.toggle("won",d);document.body.classList.toggle('fin',d&&last);$('fin').hidden=!(d&&last);if(d&&last){finale();return void document.body.classList.add('nokb')}document.body.classList.toggle("nokb",!on);
  $('gate').hidden=!gate;$('time').hidden=!on;lights();$('play').hidden=$('kb').hidden=$('msg').hidden=!on;$('key').hidden=!on||!!P.c;$('board').hidden=!!P.c;$('cipher').hidden=!P.c;$('nudge').hidden=!on||!P.c;$('done').hidden=!d;
- document.querySelector('h1').textContent=TITLE;$('sub').textContent=d?(last?'No more clues':`Clue ${S.n+1} of ${N} solved`):`Clue ${S.n+1} of ${N}. ${P.c?'Crack it in one minute.':P.m?`Word ${(S.i||0)+1} of ${P.m.length}.`:'Six tries, one minute.'}`;
+ document.querySelector('h1').textContent=TITLE;$('sub').textContent=d?(last?'No more clues':`Clue ${S.n+1} of ${N} solved`):`Clue ${S.n+1} of ${N}. ${P.c?'Crack it in one minute.':P.m?`Word ${(S.i||0)+1} of ${P.m.length}.`:'Six tries, 40 seconds.'}`;
  if(gate){$('gh').textContent=why?WHY[why]:S.n?(P.c?'The very last clue':`Ready for clue ${S.n+1}?`):'Ready to hunt?';
-  $('gp').textContent=why?'The elves wiped it clean. Same answer, fresh minute.':P.c?'This one isn’t a word, it’s a code.\nHave your list in front of you.\nYou have one minute, then the elves wipe it.':S.n?'Five letters, six tries, one minute.\nToo slow, and the elves wipe your board!':'When you solve a word, it disappears.\nRemember it for later, or you’ll be in tears!\n\nFive letters, six tries, one minute.\nToo slow, and the elves wipe your board!';
+  $('gp').textContent=why?'The elves wiped it clean. Same answer, fresh clock.':P.c?'This one isn’t a word, it’s a code.\nHave your list in front of you.\nYou have one minute, then the elves wipe it.':S.n?'Five letters, six tries, 40 seconds.\nToo slow, and the elves wipe your board!':'When you solve a word, it disappears.\nRemember it for later, or you’ll be in tears!\n\nFive letters, six tries, 40 seconds.\nToo slow, and the elves wipe your board!';
   const i=S.i||0;$('got').hidden=!P.m;if(P.m){$('got').innerHTML=P.m.map((w,j)=>`<div class="t ${j<i?'g':''}">${j<i?w[0]:''}</div>`).join('');
    if(!why){$('gh').textContent=i?`${i} down, ${P.m.length-i} to go`:`Ready for clue ${S.n+1}?`;
-    $('gp').textContent=i?'You keep the first letter.\nThe clock starts when you tap.':'This clue is five words deep.\nSolve each one and keep its first letter.\nThe five letters spell your clue.\n\nSix tries, one minute each.\nToo slow, and the elves wipe your board!'}
-   else $('gp').textContent='The elves wiped that word.\nSame answer, fresh minute. Your letters are safe.'}
+    $('gp').textContent=i?'You keep the first letter.\nThe clock starts when you tap.':'This clue is five words deep.\nSolve each one and keep its first letter.\nThe five letters spell your clue.\n\nSix tries, 40 seconds each.\nToo slow, and the elves wipe your board!'}
+   else $('gp').textContent='The elves wiped that word.\nSame answer, fresh clock. Your letters are safe.'}
   $('start').textContent=why?'Try again':i?'Next word!':'Let’s get hunting!';return}
  if(!d){if(P.c){cipher();if(!$('msg').textContent)msg(S.h?tip(S.h):'Your list is the key.');nudgeLabel()}else board();keys();return}
  $('word').hidden=last;$('word').className='row';$('word').innerHTML=last?'':tiles(P.w,'ggggg');document.querySelector('h1').textContent=last?'The hunt is over!':TITLE;$('line').textContent=P.l;
