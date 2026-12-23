@@ -139,7 +139,15 @@ function unlock(n,k){try{return JSON.parse(new TextDecoder().decode(unscramble(B
 // Saved: step, its key, wrong guesses on this board. Never an answer.
 let S={n:0,k:START,g:[],d:0},saves=true,cur='',busy=false;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&unlock(s.n,s.k))S=s}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{saves=false}};save();
+// Her place also travels in the address, so a reload, a restored tab or a texted link works in any browser.
+// ?go=3-code opens clue 3; #p=... is the exact place. The one that is further on wins.
+// ?clue=3 (the older texts) does the same, but only where nothing is saved yet.
+const GO={"2": "5a2877b8e77c8a651c837bba2b2eb1c3a60666aaa988dc8dd6f49ab55aa63648", "3": "888dd32e9b724cd5a60a110139b05a262b910906d81916f531c0118731b870dc", "4": "a612374693972479f9a7f9302d753d46ab2415e6ded8ad7f9fa2c754aec84125", "5": "2f628831ca0dc344ba4b8a2d3333eb71de52d92cd8004c26244ca87faca4c7ff", "6": "87be1e2e433ae6389340f712ff5ef2789d1560ca26f56a3a2c807608df594b41", "7": "495c991a9bcd98b728588605461d0a5dc4d8e986476f58b1a041df382a93e3b1"},GOT={"2": "cb299c79bbf87453e529bfcc62deb41edc2db58a3b6a6c93b082453894d979ee", "3": "68cdea7e65e0c51cdb4885b7ca5ccaab6fb6e2456c81e6cbb31052972ac42d3b", "4": "df5aa9bbeecc27158c8ecb2ecfc3d6d30fed69f5c2f2a76d3f3e0dc8cd41cfdd", "5": "6fd56b17fe8d3e3621067c66d41573d129372953c48dfce3a9368b8fbfb42137", "6": "3319aaebb21358e88a0c95b88b6b0f7eabbb22b2b790a9cffad011629414b6dc", "7": "421e8d68dc6508def7415e56f95c48ff161a6f2009b928478f154d64f273d7c7"},own=location.hostname.endsWith('github.io');
+{const at=s=>s.n*100+(s.d?50:0)+(s.i||0);
+ try{const m=location.hash.match(/^#p=(\d)\.(\d)\.(\d)\.([0-9a-f]{32,64})$/);if(m){const s={n:+m[1],d:+m[2],i:+m[3],k:m[4],g:[],x:0};if(at(s)>at(S)&&unlock(s.n,s.k))S=s}}catch{}
+ try{const q=new URLSearchParams(location.search),c=q.get('clue'),m=(q.get('go')||(c&&!S.n&&!S.d?c+'-text':'')).toLowerCase().match(/^(\d)-([a-z0-9]+)$/);if(m&&+m[1]-1>S.n+(S.d?1:0)){let h='go:'+m[1]+':'+m[2];for(let i=0;i<2000;i++)h=sha(h);
+  const k=[...(m[2]==='text'?GOT:GO)[m[1]]].map((c,i)=>(parseInt(c,16)^parseInt(h[i],16)).toString(16)).join('');if(unlock(+m[1]-1,k))S={n:+m[1]-1,k,g:[],d:0}}}catch{}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{saves=false}if(own)try{history.replaceState(null,'',location.pathname+(S.n||S.d?`#p=${S.n}.${S.d?1:0}.${S.i||0}.${S.k}`:''))}catch{}};save();
 let P=unlock(S.n,S.k);
 
 // Clues 2 to 6 are five short puzzles each; S.i = how many are done. Their first letters spell the clue
@@ -192,7 +200,7 @@ function hard(g){for(const p of S.g){const s=score(p,goal());for(let i=0;i<5;i++
 // 40 seconds a word, one minute for the code. S.x = when this round ends; no S.x means the start screen is showing
 const TITLE='Helen’s Gift Hunt',WORD=40000,CODE=60000,WHY={time:'Time’s up!',tries:'Out of tries!'};let why='',round=0;
 function wipe(w){round++;busy=false;why=w;cur='';at=0;S.x=0;S.g=[];delete S.a;save();msg('');giggle();draw();scrollTo(0,0)}
-$('start').onclick=()=>{why='';S.g=[];delete S.a;cur='';at=0;S.x=Date.now()+(P.c?CODE:WORD);save();music();msg('');draw();clock();scrollTo(0,0)};
+$('start').onclick=()=>{if(OPENS[S.n]>Date.now())return;why='';S.g=[];delete S.a;cur='';at=0;S.x=Date.now()+(P.c?CODE:WORD);save();music();msg('');draw();clock();scrollTo(0,0)};
 function clock(){if(S.d||!S.x)return;const s=Math.ceil((S.x-Date.now())/1000);if(s<=0)return wipe('time');$('time').textContent=`0:${String(s).padStart(2,'0')}`.replace('0:60','1:00');$('time').classList.toggle('low',s<=10)}
 setInterval(clock,200);
 if(!S.d&&S.x&&S.x<=Date.now()){S.x=0;S.g=[];delete S.a;why='time';save()}
@@ -218,6 +226,8 @@ function finale(){$('fint').textContent=P.l;if(!finu)finu=URL.createObjectURL(ne
 function draw(){const d=!!S.d,last=S.n===N-1;const gate=!d&&!S.x,on=!d&&!gate;document.body.classList.toggle("won",d);document.body.classList.toggle('fin',d&&last);$('fin').hidden=!(d&&last);if(d&&last){finale();return void document.body.classList.add('nokb')}document.body.classList.toggle("nokb",!on);
  $('gate').hidden=!gate;$('time').hidden=!on;lights();$('play').hidden=$('kb').hidden=$('msg').hidden=!on;$('key').hidden=!on||!!P.c;$('board').hidden=!!P.c;$('cipher').hidden=!P.c;$('nudge').hidden=!on||!P.c;$('done').hidden=!d;
  document.querySelector('h1').textContent=TITLE;$('sub').textContent=d?(last?'No more clues':`Clue ${S.n+1} of ${N} solved`):`Clue ${S.n+1} of ${N}. ${P.c?'Crack it in one minute.':P.m?`Word ${(S.i||0)+1} of ${P.m.length}.`:'Six tries, 40 seconds.'}`;
+ $('start').hidden=gate&&OPENS[S.n]>Date.now();
+ if(gate&&$('start').hidden){$('got').hidden=true;$('gh').textContent=`Clue ${S.n+1} isn’t open yet`;$('gp').textContent=`It opens ${fmt(OPENS[S.n])}.`;return}
  if(gate){$('gh').textContent=why?WHY[why]:S.n?(P.c?'The very last clue':`Ready for clue ${S.n+1}?`):'Ready to hunt?';
   $('gp').textContent=why?'The elves wiped it clean. Same answer, fresh clock.':P.c?'This one isn’t a word, it’s a code.\nHave your list in front of you.\nYou have one minute, then the elves wipe it.':S.n?'Five letters, six tries, 40 seconds.\nToo slow, and the elves wipe your board!':'When you solve a word, it disappears.\nRemember it for later, or you’ll be in tears!\n\nFive letters, six tries, 40 seconds.\nToo slow, and the elves wipe your board!';
   const i=S.i||0;$('got').hidden=!P.m;if(P.m){$('got').innerHTML=P.m.map((w,j)=>`<div class="t ${j<i?'g':''}">${j<i?w[0]:''}</div>`).join('');
@@ -229,7 +239,7 @@ function draw(){const d=!!S.d,last=S.n===N-1;const gate=!d&&!S.x,on=!d&&!gate;do
  $('word').hidden=last;$('word').className='row';$('word').innerHTML=last?'':tiles(P.w,'ggggg');document.querySelector('h1').textContent=last?'The hunt is over!':TITLE;$('line').textContent=P.l;
  $('note').textContent=last?P.e:'Write the word down and keep your list in order. It melts for good when the next clue opens.';
  $('go').textContent=`Open clue ${S.n+2}`;$('when').textContent=last?'':`Clue ${S.n+2} opens ${fmt(OPENS[S.n+1])}`;tick()}
-function tick(){if(!S.d)return;if(S.n===N-1){$('wait').hidden=$('go').hidden=true;return}
+function tick(){if(!S.d){if($('start').hidden&&!S.x&&OPENS[S.n]<=Date.now())draw();return}if(S.n===N-1){$('wait').hidden=$('go').hidden=true;return}
  const s=Math.ceil((OPENS[S.n+1]-Date.now())/1000),r=s<=0;$('wait').hidden=r;$('go').hidden=!r;if(r)return;
  $('clock').innerHTML=[[s/86400,'days'],[s/3600%24,'hours'],[s/60%60,'min'],[s%60,'sec']].map(([v,l])=>`<div><b>${String(Math.floor(v)).padStart(2,'0')}</b><span>${l}</span></div>`).join('')}
 setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
