@@ -317,8 +317,8 @@ const thin=g=>{let n=0;for(let i=0;i<120;i++){if(i&136){i+=7;continue}const a=Ma
 return{start,legal,pseudo,make,undo,check,think,key,thin}})();
 
 const TRIES=5,
-// Harder every time, and the second game on Christmas morning is the hardest
-LEVELS={3:[{depth:2,noise:50,slip:.15,slipBy:250}],4:[{depth:2,noise:35,slip:.07,slipBy:200}],5:[{depth:2,noise:15,slip:0,slipBy:0}],6:[{depth:3,noise:40,slip:.05,slipBy:150},{depth:3,noise:12,slip:0,slipBy:0}]};
+// Harder each time up to clue 6, then two gentle games on Christmas morning
+LEVELS={3:[{depth:2,noise:50,slip:.15,slipBy:250}],4:[{depth:2,noise:35,slip:.07,slipBy:200}],5:[{depth:2,noise:15,slip:0,slipBy:0}],6:[{depth:1,noise:90,slip:.35,slipBy:400},{depth:2,noise:90,slip:.35,slipBy:350}]};
 const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',to64=q=>(q>>4)*8+(q&7),to88=i=>(i>>3)*16+(i&7);
 // The pieces are elves. Same face, different hat: pawn = bobble hat, knight = antlers and a red nose, bishop = tall slashed hat and cane,
 // rook = castle tower. The queen is Mrs Claus and the king is Mr Claus, both crowned
@@ -384,8 +384,8 @@ function whyNot(g,f,q){const a=Math.abs(g.b[f]),all=Chess.pseudo(g).filter(m=>(m
  if(now.length)return{t:q==null?`You’re in check from the ${names(g,now)}. That ${NAME[a]} can’t help.`:`You’re in check from the ${names(g,now)}. That move doesn’t save your king.`,l:now};
  if(Chess.legal(g).some(x=>(x&127)===f))return{t:`That would leave your king open. The ${n} would take him.`,l};
  return{t:`Your ${NAME[a]} has to stay put. If it moves, the ${n} takes your king.`,l}}
-const INTRO={3:'No Wordle yet! First, beat the computer.\nIt’s a game of chess. You play White, and there’s no clock.\n\nWin one game, then it’s on to the words.',4:'Chess comes first again.\nThe computer has been practising.\n\nWin one game, then it’s on to the words.',5:'Chess first, and it’s harder tonight.\nThe computer has been studying all day.\n\nWin one game, then it’s on to the words.',6:'One last challenge from Mr and Mrs Claus.\nWin two games of chess, then crack the code.\n\nThis is the hardest yet, so take your time.'};
-function chessGate(){const n=TRIES-(S.t||0),W={lost:['Checkmate!','The computer got you that time.'],quit:['You gave up','That one goes to the computer.'],draw:['It’s a draw','Nobody won, so it doesn’t count against you.'],won:['One down, one to go!','The next one is even harder.']}[over],out=n<1,left=`${n} ${n===1?'try':'tries'} left.`;
+const INTRO={3:'No Wordle yet! First, beat the computer.\nIt’s a game of chess. You play White, and there’s no clock.\n\nWin one game, then it’s on to the words.',4:'Chess comes first again.\nThe computer has been practising.\n\nWin one game, then it’s on to the words.',5:'Chess first, and it’s harder tonight.\nThe computer has been studying all day.\n\nWin one game, then it’s on to the words.',6:'One last challenge from Mr and Mrs Claus.\nWin two games of chess, then crack the code.\n\nIt’s Christmas, so they’ve promised to go easy on you.'};
+function chessGate(){const n=TRIES-(S.t||0),W={lost:['Checkmate!','The computer got you that time.'],quit:['You gave up','That one goes to the computer.'],draw:['It’s a draw','Nobody won, so it doesn’t count against you.'],won:['One down, one to go!','One more win, and the code is yours to crack.']}[over],out=n<1,left=`${n} ${n===1?'try':'tries'} left.`;
  $('gh').textContent=out?'Go and find Malcolm':W?W[0]:S.n===6?(S.w?'One down, one to go!':'Merry Christmas!'):`Ready for clue ${S.n+1}?`;$('got').hidden=true;
  $('gp').textContent=out?`You’re out of tries. He has a task for you.\nDo it, and he’ll give you ${S.n===6?'the word that opens the code':'today’s word'}.`:W?`${W[1]}\n${left}`:n<TRIES||S.w?`${INTRO[S.n].split('\n\n')[1]}\n${left}`:`${INTRO[S.n]}\nYou can lose five times. After that, you’ll have to go and see Malcolm.`;
  $('start').hidden=out;$('start').textContent=W?'Play again':n<TRIES||S.w?'Next game':'Let’s play!'}
