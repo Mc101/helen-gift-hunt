@@ -1,1 +1,1 @@
-shuffle-v7
+chess-v8
