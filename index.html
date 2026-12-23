@@ -54,7 +54,7 @@ main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify
 .flip .t{animation:flip .45s both;animation-delay:calc(var(--i)*.13s)}@keyframes flip{0%{transform:scaleY(0)}}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 #chess{width:min(100%,460px,58vh);margin:auto}
-#turn{margin:0;text-align:center;font-weight:800;font-size:17px;min-height:25px}
+#turn{margin:0 0 4px;text-align:center;font-weight:800;font-size:16px;line-height:1.3;min-height:42px;display:grid;align-content:center;text-wrap:balance}
 #bd{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:4px solid var(--gold);border-radius:8px;overflow:hidden;touch-action:manipulation}
 #bd button{aspect-ratio:1;padding:0;position:relative;background:#f3e3d3;border-radius:0;display:block}#bd .dk{background:#c4707f}
 #bd button svg{position:absolute;inset:3%;width:94%;height:94%;display:block;pointer-events:none}
@@ -76,6 +76,7 @@ main:has(#chess:not([hidden])):has(#play:not([hidden])){justify-content:flex-sta
 #fx{position:absolute;inset:0;z-index:5;pointer-events:none}#fx div{position:absolute;width:12.5%;aspect-ratio:1}#fx svg{position:absolute;inset:3%;width:94%;height:94%;overflow:visible}
 #fx .pow{z-index:1}#fx .pow svg{inset:auto;width:220%;height:132%}#fx .vic{z-index:3}#fx .arm{z-index:2}#fx .bit{opacity:0;width:3%;margin:4.750%;border-radius:50%;box-shadow:0 0 0 1px #2b0a1444}
 #trace.late{animation:late .3s 1.050s both}@keyframes late{from{opacity:0}}
+#bd .foe{background:#ff8a3d!important;box-shadow:inset 0 0 0 3px #b3261e}
 .cw{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 22px;max-width:440px}
 .cw>div{display:flex;gap:4px}
 .c{width:min(38px,calc((100vw - 62px)/8));padding:0;background:none;color:#fff;text-align:center;font:600 13px/1.3 Nunito,system-ui,sans-serif}
@@ -311,11 +312,11 @@ function think(g,L){const l=legal(g).map(m=>{const u=make(g,m),v=-search(g,L.dep
  let best=null,bv=-1e9;for(const x of c){const v=x.v>20000||x.v<-20000?x.v:x.v+Math.random()*L.noise;if(v>bv){bv=v;best=x.m}}return best}
 const key=g=>g.b.join()+g.s+g.c+g.e;
 const thin=g=>{let n=0;for(let i=0;i<120;i++){if(i&136){i+=7;continue}const a=Math.abs(g.b[i]);if(a===1||a>3&&a<6)return false;if(a===2||a===3)n++}return n<2};
-return{start,legal,make,undo,check,think,key,thin}})();
+return{start,legal,pseudo,make,undo,check,think,key,thin}})();
 
 const TRIES=5,LEVEL={depth:2,noise:50,slip:.15,slipBy:250};
 const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',to64=q=>(q>>4)*8+(q&7),to88=i=>(i>>3)*16+(i&7);
-// The pieces are elves. Same face, different hat: pawn = bobble hat, knight = antlers and a red nose, bishop = tall mitre and cane,
+// The pieces are elves. Same face, different hat: pawn = bobble hat, knight = antlers and a red nose, bishop = tall slashed hat and cane,
 // rook = castle tower, queen = crown and long hair, king = crown with a cross and a beard
 const INK='stroke="#2b0a14" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
 function elf(a,white){const hat=white?'#fff':'#0e4a35',trim=white?'#d3213f':'#f4bb3a',coat=white?'#fff':'#0e4a35',o=`fill="${hat}" ${INK}`,b=`fill="${trim}" ${INK}`;
@@ -324,7 +325,7 @@ function elf(a,white){const hat=white?'#fff':'#0e4a35',trim=white?'#d3213f':'#f4
  const top=['',
   `<path d="M12 21Q14 7 27 5Q34 5 36 12Q30 10.500 33 21Z" ${o}/>${brim}<circle cx="36.500" cy="13" r="3.200" ${b}/>`,
   `<path d="M16 15L12 3M13.800 9L7 7M29 15L33 3M31.200 9L38 7" fill="none" stroke="#2b0a14" stroke-width="5" stroke-linecap="round"/><path d="M16 15L12 3M13.800 9L7 7M29 15L33 3M31.200 9L38 7" fill="none" stroke="#c98a4b" stroke-width="2.600" stroke-linecap="round"/><path d="M12 22Q12 11 22.500 11Q33 11 33 22Z" ${o}/>${brim}`,
-  `<path d="M12 21Q10 10 22.500 1.500Q35 10 33 21Z" ${o}/><path d="M22.500 6V17M18 11H27" fill="none" stroke="${trim}" stroke-width="2.600" stroke-linecap="round"/>${brim}`,
+  `<path d="M12 21Q10 10 22.500 1.500Q35 10 33 21Z" ${o}/><path d="M27.500 5.500L20.500 14" fill="none" stroke="#2b0a14" stroke-width="3" stroke-linecap="round"/><circle cx="22.500" cy="2.500" r="2.600" ${b}/>${brim}`,
   `<path d="M10 21V4H15.500V8.500H19.700V4H25.300V8.500H29.500V4H35V21Z" ${o}/><path d="M10.500 13H34.500M18 13V18M27 13V18" fill="none" stroke="${trim}" stroke-width="1.500"/>${brim}`,
   `<path d="M11 21L7 8L15.500 13.500L22.500 4L29.500 13.500L38 8L34 21Z" ${o}/>${brim}<circle cx="7" cy="7.500" r="2.300" ${b}/><circle cx="22.500" cy="4" r="2.500" ${b}/><circle cx="38" cy="7.500" r="2.300" ${b}/>`,
   `<path d="M22.500 9V1.500M19 4.500H26" fill="none" stroke="#2b0a14" stroke-width="4.400" stroke-linecap="round"/><path d="M22.500 9V1.500M19 4.500H26" fill="none" stroke="${trim}" stroke-width="2.200" stroke-linecap="round"/><path d="M11 21L9 9.500Q15.500 14.500 22.500 8Q29.500 14.500 36 9.500L34 21Z" ${o}/>${brim}`][a];
@@ -366,6 +367,17 @@ function replay(){const g=Chess.start(),seen={},log=[];let last=-1;const see=()=
 const SQ=q=>'abcdefgh'[q&7]+((q>>4)+1);
 const told=m=>`${NAME[m.a]} ${SQ(m.f)} → ${SQ(m.t)}${m.k===1?' (castled)':''}${m.x?`, took ${m.x===5?'the queen':'a '+NAME[m.x]}`:''}${m.q?', now a queen':''}${m.ch?', check!':''}`;
 function state(R){const g=R.g,l=Chess.legal(g);if(!l.length)return Chess.check(g)?(g.s>0?'lost':'won'):'stalemate';return R.rep>2?'repeat':g.h>99?'fifty':Chess.thin(g)?'thin':''}
+// Why a move isn't allowed, in everyday words, and which enemy elves are to blame
+const HOW=['','Pawns step forward, but take diagonally.','Knights move in an L shape.','Bishops only move diagonally, and can’t jump over anyone.','Rooks only move in straight lines, and can’t jump over anyone.','Queens go any direction, but can’t jump over anyone.','Kings move one square at a time.'];
+const foes=(g,by)=>{const k=g.k[by<0?0:1],s=g.s;g.s=by;const l=Chess.pseudo(g,true).filter(m=>(m>>7&127)===k).map(m=>m&127);g.s=s;return[...new Set(l)]};
+const names=(g,l)=>l.slice(0,2).map(q=>`${NAME[Math.abs(g.b[q])]} on ${SQ(q)}`).join(' and the ');
+function whyNot(g,f,q){const a=Math.abs(g.b[f]),all=Chess.pseudo(g).filter(m=>(m&127)===f),m=q==null?all[0]:all.find(m=>(m>>7&127)===q);
+ if(m==null)return{t:q==null?`That ${NAME[a]} is boxed in. It has nowhere to go yet.`:HOW[a],l:[]};
+ const now=foes(g,-1),u=Chess.make(g,m),l=foes(g,-1),n=names(g,l);Chess.undo(g,u);
+ if(a===6)return{t:q==null?'Your king has no safe square to go to.':`Your king can’t go there. The ${n} would take him.`,l:q==null?[]:l};
+ if(now.length)return{t:q==null?`You’re in check from the ${names(g,now)}. That ${NAME[a]} can’t help.`:`You’re in check from the ${names(g,now)}. That move doesn’t save your king.`,l:now};
+ if(Chess.legal(g).some(x=>(x&127)===f))return{t:`That would leave your king open. The ${n} would take him.`,l};
+ return{t:`Your ${NAME[a]} has to stay put. If it moves, the ${n} takes your king.`,l}}
 function chessGate(){const n=TRIES-(S.t||0),W={lost:['Checkmate!','The computer got you that time.'],quit:['You gave up','That one goes to the computer.'],draw:['It’s a draw','Nobody won, so it doesn’t count against you.']}[over],out=n<1;
  $('gh').textContent=out?'Go and find Malcolm':W?W[0]:'Ready for clue 4?';$('got').hidden=true;
  $('gp').textContent=out?'You’re out of games. He has a task for you.\nDo it, and he’ll give you today’s word.':(W?W[1]+'\n':'No Wordle this time. Beat the computer at chess.\nYou play White, and there’s no clock.\n')+(n===TRIES&&!W?'\nWin one game and the word is yours.\nYou get five tries. Lose them all, and you’ll have to go and see Malcolm.':`${n} ${n===1?'try':'tries'} left.`);
@@ -375,9 +387,10 @@ function end(w){busy=true;sel=-1;const T={won:'Checkmate! You won!',lost:'Checkm
  if(w==='won'){S={n:S.n,k:S.k,g:[],d:1};save();setTimeout(()=>{busy=false;over='';draw();scrollTo(0,0)},4200);return}
  const lost=w==='lost'||w==='quit';S={n:S.n,k:S.k,g:[],d:0,x:0,t:(S.t||0)+(lost?1:0),f:''};save();if(lost)giggle();
  setTimeout(()=>{busy=false;over=lost?w:'draw';draw();scrollTo(0,0)},w==='quit'?300:4200)}
+let blame=[];
 function paint(slide){const R=replay(),g=R.g,moves=sel>=0&&g.s>0?Chess.legal(g).filter(m=>(m&127)===sel):[],inC=Chess.check(g);let h='';
  for(let r=7;r>=0;r--)for(let f=0;f<8;f++){const q=r*16+f,p=g.b[q],a=Math.abs(p),mv=moves.find(m=>(m>>7&127)===q);
-  h+=`<button data-q="${q}" class="${(r+f)%2?'':'dk'}${R.last>=0&&((R.last&127)===q||(R.last>>7&127)===q)?' was':''}${q===sel?' sel':''}${mv!=null?' to'+(p?' hit':''):''}${inC&&p===6*g.s?' chk':''}" aria-label="${'abcdefgh'[f]}${r+1}${p?`, ${p>0?'white':'black'} ${NAME[a]}`:''}${mv!=null?', can move here':''}">${f?'':`<i class="rk">${r+1}</i>`}${r?'':`<i class="fl">${'abcdefgh'[f]}</i>`}${p?elf(a,p>0):''}</button>`}
+  h+=`<button data-q="${q}" class="${(r+f)%2?'':'dk'}${R.last>=0&&((R.last&127)===q||(R.last>>7&127)===q)?' was':''}${q===sel?' sel':''}${mv!=null?' to'+(p?' hit':''):''}${inC&&p===6*g.s?' chk':''}${blame.includes(q)?' foe':''}" aria-label="${'abcdefgh'[f]}${r+1}${p?`, ${p>0?'white':'black'} ${NAME[a]}`:''}${mv!=null?', can move here':''}">${f?'':`<i class="rk">${r+1}</i>`}${r?'':`<i class="fl">${'abcdefgh'[f]}</i>`}${p?elf(a,p>0):''}</button>`}
  // the last move, traced from square to square
  const L=R.log[R.log.length-1];if(L){const X=q=>(q&7)+.5,Y=q=>7.5-(q>>4),x1=X(L.f),y1=Y(L.f),x2=X(L.t),y2=Y(L.t),n=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/n,uy=(y2-y1)/n,ex=x2-ux*.42,ey=y2-uy*.42,bx=ex-ux*.34,by=ey-uy*.34,c=L.y>0?'#d3213f':'#125f43';
   const line=`M${x1} ${y1}L${bx} ${by}`,tip=`M${ex} ${ey}L${bx-uy*.24} ${by+ux*.24}L${bx+uy*.24} ${by-ux*.24}Z`;
@@ -387,14 +400,18 @@ function paint(slide){const R=replay(),g=R.g,moves=sel>=0&&g.s>0?Chess.legal(g).
  const me=R.log.filter(m=>m.y>0).pop(),it=R.log.filter(m=>m.y<0).pop();$('last').innerHTML=(me?`<span class="me">You: ${told(me)}</span>`:'')+(it?`<span class="it">Computer: ${told(it)}</span>`:'')||'<span>Tap an elf to see where it can go</span>';
  $('allm').hidden=!R.log.length;$('ml').innerHTML=R.log.filter(m=>m.y>0).map((m,i)=>`<li>${told(m)}${R.log[i*2+1]?`<br>Computer: ${told(R.log[i*2+1])}`:''}</li>`).join('');
  const c=[0,8,2,2,2,1];for(const p of g.b)if(p<0&&p>-6)c[-p]--;const t=c.map((n,i)=>n>0&&i?`${n} ${NAME[i]}${n>1?'s':''}`:'').filter(Boolean);$('took').textContent=t.length?'You took: '+t.join(', '):''}
-function chess(moved){const R=replay(),w=state(R);paint(moved);$('quit').textContent='Give up this game';sure=0;if(w)return end(w);
- if(R.g.s>0){$('turn').textContent=Chess.check(R.g)?'Check! Protect your king.':S.f?'Your move':'You’re White. Your move.';return}
+function chess(moved){const R=replay(),w=state(R);blame=R.g.s>0&&Chess.check(R.g)?foes(R.g,-1):[];paint(moved);$('quit').textContent='Give up this game';sure=0;if(w)return end(w);
+ if(R.g.s>0){$('turn').textContent=Chess.check(R.g)?`Check! The ${names(R.g,blame)} is after your king.`:S.f?'Your move':'You’re White. Your move.';return}
  busy=true;$('turn').textContent='Hmm, let me think…';const rd=round;
  setTimeout(()=>{if(rd!==round)return;const m=Chess.think(R.g,LEVEL);S.f+=A64[to64(m&127)]+A64[to64(m>>7&127)];save();busy=false;chess(true)},moved&&R.log[R.log.length-1]?.x&&!calm()?2100:1000)}
 $('bd').onclick=e=>{const b=e.target.closest('button');if(!b||busy||!S.x)return;const q=+b.dataset.q,R=replay();if(R.g.s<0)return;
  if(sel>=0){const m=Chess.legal(R.g).find(m=>(m&127)===sel&&(m>>7&127)===q);if(m!=null){S.f+=A64[to64(sel)]+A64[to64(q)];sel=-1;save();return chess(true)}}
- sel=R.g.b[q]>0&&sel!==q?q:-1;paint();const ck=Chess.check(R.g);
- $('turn').textContent=sel>=0&&!Chess.legal(R.g).some(m=>(m&127)===sel)?(ck?'You’re in check. That piece can’t help.':'That piece can’t move right now.'):sel>=0?`Your ${NAME[Math.abs(R.g.b[sel])]}. Tap a green spot.`:ck?'Check! Protect your king.':'Your move';
+ const g=R.g,ck=Chess.check(g),base=ck?foes(g,-1):[];let t;
+ if(sel>=0&&g.b[q]<=0){const w=whyNot(g,sel,q);blame=w.l.length?w.l:base;t=w.t}
+ else{sel=g.b[q]>0&&sel!==q?q:-1;blame=base;
+  if(sel<0)t=g.b[q]<0?`That’s the computer’s ${NAME[-g.b[q]]}. Tap one of your elves first.`:ck?`Check! The ${names(g,base)} is after your king.`:'Your move';
+  else if(Chess.legal(g).some(m=>(m&127)===sel))t=`Your ${NAME[g.b[sel]]}. Tap a green spot.`;else{const w=whyNot(g,sel);if(w.l.length)blame=w.l;t=w.t}}
+ paint();$('turn').textContent=t;
  $('bd').querySelector(`[data-q="${q}"]`)?.focus({preventScroll:true})};
 $('who').innerHTML=NAME.slice(1).map((n,i)=>`<li>${elf(i+1,true)}${n[0].toUpperCase()+n.slice(1)}</li>`).join('');
 $('quit').onclick=()=>{if(busy)return;if(!sure){sure=1;$('quit').textContent='Sure? It uses up a try';setTimeout(()=>{if(sure){sure=0;$('quit').textContent='Give up this game'}},4000);return}sure=0;end('quit')};
