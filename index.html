@@ -73,6 +73,9 @@ main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify
 #who{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:8px 0 0;padding:6px 2px;background:var(--deep);border-radius:12px;text-align:center;font-size:13px}#who svg{display:block;width:34px;height:34px;margin:0 auto 1px}
 #allm{font-size:14px;margin-top:4px}#allm summary{min-height:44px;line-height:44px;cursor:pointer;text-align:center;font-weight:800}#ml{margin:0;padding:0 0 8px 28px;max-height:180px;overflow-y:auto;line-height:1.4}
 main:has(#chess:not([hidden])):has(#play:not([hidden])){justify-content:flex-start}
+#fx{position:absolute;inset:0;z-index:5;pointer-events:none}#fx div{position:absolute;width:12.5%;aspect-ratio:1}#fx svg{position:absolute;inset:3%;width:94%;height:94%;overflow:visible}
+#fx .pow{z-index:1}#fx .pow svg{inset:auto;width:220%;height:132%}#fx .vic{z-index:3}#fx .arm{z-index:2}#fx .bit{opacity:0;width:3%;margin:4.750%;border-radius:50%;box-shadow:0 0 0 1px #2b0a1444}
+#trace.late{animation:late .3s 1.050s both}@keyframes late{from{opacity:0}}
 .cw{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 22px;max-width:440px}
 .cw>div{display:flex;gap:4px}
 .c{width:min(38px,calc((100vw - 62px)/8));padding:0;background:none;color:#fff;text-align:center;font:600 13px/1.3 Nunito,system-ui,sans-serif}
@@ -331,6 +334,30 @@ function elf(a,white){const hat=white?'#fff':'#0e4a35',trim=white?'#d3213f':'#f4
  const body=`<path d="M8 44Q9 35 22.500 35Q36 35 37 44Z" fill="${coat}" ${INK}/><path d="M13 37.500L17 41.500L20 38L22.500 42L25 38L28 41.500L32 37.500" fill="none" stroke="${trim}" stroke-width="2.400" stroke-linejoin="round"/>`;
  const all=back+body+face+beard+top+bits;
  return `<svg viewBox="0 0 45 45" aria-hidden="true">${a===1?`<g transform="translate(4 7.500) scale(.82)">${all}</g>`:all}</svg>`}
+// When one elf takes another: a Christmas weapon each, a bonk, a puff of snow
+const ART={
+ snowball:`<circle cx="22" cy="22" r="13" fill="#fff" ${INK}/><path d="M14 26Q20 33 29 29" fill="none" stroke="#a9c8e6" stroke-width="3" stroke-linecap="round"/>`,
+ bell:`<path d="M10 32Q14 28 14 20Q14 9 22.500 9Q31 9 31 20Q31 28 35 32Z" fill="#f4bb3a" ${INK}/><circle cx="22.500" cy="35" r="4" fill="#d3213f" ${INK}/><path d="M22.500 9V5" ${INK}/><path d="M18.500 16Q17.500 21 17.500 25" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>`,
+ cane:`<path d="M18 42V17Q18 6 27 6Q35 6 35 15" fill="none" stroke="#2b0a14" stroke-width="9" stroke-linecap="round"/><path d="M18 42V17Q18 6 27 6Q35 6 35 15" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M18 42V17Q18 6 27 6Q35 6 35 15" fill="none" stroke="#d3213f" stroke-width="6" stroke-dasharray="5 6"/>`,
+ gift:`<rect x="5" y="14" width="35" height="27" rx="2" fill="#1b8fd1" ${INK}/><path d="M22.500 14V41M5 26H40" stroke="#f4bb3a" stroke-width="6"/><path d="M22.500 14Q8 12 11 5Q17 1 22.500 14Q28 1 34 5Q37 12 22.500 14Z" fill="#f4bb3a" ${INK}/>`,
+ bauble:`<rect x="18.500" y="5" width="8" height="6" rx="1.500" fill="#f4bb3a" ${INK}/><circle cx="22.500" cy="25" r="14" fill="#c2257f" ${INK}/><path d="M9.500 24L15 20L20 26L25 20L30 26L35.500 21" fill="none" stroke="#fff" stroke-width="2.500" stroke-linejoin="round"/>`,
+ tree:`<rect x="19" y="35" width="7" height="8" fill="#8a5a2b" ${INK}/><path d="M22.500 5L31 17H27L35 27H30L39 37H6L15 27H10L18 17H14Z" fill="#1c8a55" ${INK}/><circle cx="19" cy="24" r="2" fill="#f4bb3a"/><circle cx="27" cy="31" r="2" fill="#d3213f"/><circle cx="16" cy="33" r="2" fill="#7fd3f7"/><circle cx="22.500" cy="5" r="3" fill="#f4bb3a" ${INK}/>`};
+const WEAPON=[,['snowball','SPLAT!'],['bell','DING!'],['cane','BONK!'],['gift','WHUMP!'],['bauble','SMASH!'],['tree','TIMBER!']];
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function bonk(){if(!ctx)return;try{const t=ctx.currentTime+.46,o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(70,t+.16);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.24);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.26);
+ [1568,2093,2637].forEach((f,i)=>{const s=t+.12+i*.07,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.22,s+.006);g.gain.exponentialRampToValueAtTime(.001,s+.3);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+.32)})}catch{}}
+function clobber(L){const vq=L.k===2?(L.f>>4)*16+(L.t&7):L.t,[w,word]=WEAPON[L.a],fx=document.createElement('div');fx.id='fx';
+ const put=(q,html,cls)=>{const d=document.createElement('div');d.className=cls;d.style.left=(q&7)*12.5+'%';d.style.top=(7-(q>>4))*12.5+'%';d.innerHTML=html;fx.append(d);return d};
+ const vic=put(vq,elf(L.x,L.y<0),'vic'),arm=put(vq,`<svg viewBox="0 0 45 45">${ART[w]}</svg>`,'arm'),pow=put(vq,`<svg viewBox="0 0 100 60"><path d="M50 2L59 14L74 5L76 19L96 18L85 30L98 42L78 43L75 56L60 47L50 59L40 47L24 56L22 43L2 42L15 30L4 18L24 19L26 5L41 14Z" fill="#f4bb3a" stroke="#2b0a14" stroke-width="2.500" stroke-linejoin="round"/><text x="50" y="36.500" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="${word.length>6?14:17}" fill="#9c1230">${word}</text></svg>`,'pow');
+ const dx=((L.f&7)-(vq&7))*100,dy=((vq>>4)-(L.f>>4))*100,drop=w==='gift'||w==='tree',big=drop?1.7:1.15,hit=460;
+ if(drop)arm.animate([{transform:`translate(0,-330%) scale(${big}) rotate(-12deg)`},{transform:`translate(0,-12%) scale(${big}) rotate(0)`,offset:.86},{transform:`translate(0,0) scale(${big*1.1},${big*.8})`}],{duration:hit,easing:'ease-in',fill:'both'});
+ else arm.animate([{transform:`translate(${dx}%,${dy}%) scale(.5) rotate(0)`},{transform:`translate(${dx/2}%,${dy/2-90}%) scale(${big}) rotate(300deg)`},{transform:`translate(0,0) scale(${big}) rotate(640deg)`}],{duration:hit,easing:'linear',fill:'both'});
+ arm.animate([{opacity:1},{opacity:0}],{duration:220,delay:hit+(drop?330:90),fill:'forwards'});
+ const col=vq&7,side=col<2?1:col>5?-1:dx>0?-1:1,up=(vq>>4)<6;pow.firstChild.style.left=(col===0?-8:col===7?-112:-60)+'%';pow.firstChild.style.top=(up?-128:112)+'%';
+ vic.animate(drop?[{transform:'none'},{transform:'translate(0,34%) scale(1.35,.28)',offset:.18},{transform:'translate(0,34%) scale(1.35,.28)',opacity:1,offset:.7},{transform:'translate(0,38%) scale(1.5,.1)',opacity:0}]:[{transform:'none'},{transform:'scale(1.3,.65)',offset:.12},{transform:`translate(${side*110}%,-45%) rotate(${side*220}deg) scale(1.05)`,opacity:1,offset:.5},{transform:`translate(${side*200}%,10%) rotate(${side*480}deg) scale(.8)`,opacity:1,offset:.78},{transform:`translate(${side*250}%,90%) rotate(${side*640}deg) scale(.25)`,opacity:0}],{duration:950,delay:hit,fill:'both'});
+ pow.animate([{transform:'scale(0) rotate(-18deg)',opacity:1},{transform:'scale(1.15) rotate(5deg)',opacity:1,offset:.25},{transform:'scale(1) rotate(-3deg)',opacity:1,offset:.75},{transform:'scale(1.1) rotate(-3deg)',opacity:0}],{duration:850,delay:hit-20,fill:'both'});
+ for(let i=0;i<14;i++){const s=put(vq,'','bit');s.style.background=['#fff','#fff','#f4bb3a','#7fd3f7','#d3213f'][i%5];const a=i/14*6.283,d=130+Math.random()*170;s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d*4}%,${Math.sin(a)*d*4+120}%) scale(.3)`,opacity:0}],{duration:650+Math.random()*250,delay:hit,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'})}
+ $('bd').append(fx);$('bd').animate([{transform:'none'},{transform:'translate(3px,2px)'},{transform:'translate(-3px,-1px)'},{transform:'none'}],{duration:180,delay:hit});bonk();setTimeout(()=>fx.remove(),1500)}
 const NAME=['','pawn','knight','bishop','rook','queen','king'];
 let sel=-1,sure=0,over='';
 function replay(){const g=Chess.start(),seen={},log=[];let last=-1;const see=()=>{const k=Chess.key(g);return seen[k]=(seen[k]||0)+1};let rep=see();
@@ -345,9 +372,9 @@ function chessGate(){const n=TRIES-(S.t||0),W={lost:['Checkmate!','The computer 
  $('start').hidden=out;$('start').textContent=W?'Play again':S.t?'Next game':'Let’s play!'}
 function end(w){busy=true;sel=-1;const T={won:'Checkmate! You won!',lost:'Checkmate. You lost this one.',stalemate:'Stalemate. It’s a draw.',repeat:'Same position three times. It’s a draw.',fifty:'Fifty quiet moves. It’s a draw.',thin:'Too few pieces to win. It’s a draw.',quit:'You gave up this one.'};
  $('turn').textContent=T[w];
- if(w==='won'){S={n:S.n,k:S.k,g:[],d:1};save();setTimeout(()=>{busy=false;over='';draw();scrollTo(0,0)},3200);return}
+ if(w==='won'){S={n:S.n,k:S.k,g:[],d:1};save();setTimeout(()=>{busy=false;over='';draw();scrollTo(0,0)},4200);return}
  const lost=w==='lost'||w==='quit';S={n:S.n,k:S.k,g:[],d:0,x:0,t:(S.t||0)+(lost?1:0),f:''};save();if(lost)giggle();
- setTimeout(()=>{busy=false;over=lost?w:'draw';draw();scrollTo(0,0)},w==='quit'?300:3200)}
+ setTimeout(()=>{busy=false;over=lost?w:'draw';draw();scrollTo(0,0)},w==='quit'?300:4200)}
 function paint(slide){const R=replay(),g=R.g,moves=sel>=0&&g.s>0?Chess.legal(g).filter(m=>(m&127)===sel):[],inC=Chess.check(g);let h='';
  for(let r=7;r>=0;r--)for(let f=0;f<8;f++){const q=r*16+f,p=g.b[q],a=Math.abs(p),mv=moves.find(m=>(m>>7&127)===q);
   h+=`<button data-q="${q}" class="${(r+f)%2?'':'dk'}${R.last>=0&&((R.last&127)===q||(R.last>>7&127)===q)?' was':''}${q===sel?' sel':''}${mv!=null?' to'+(p?' hit':''):''}${inC&&p===6*g.s?' chk':''}" aria-label="${'abcdefgh'[f]}${r+1}${p?`, ${p>0?'white':'black'} ${NAME[a]}`:''}${mv!=null?', can move here':''}">${f?'':`<i class="rk">${r+1}</i>`}${r?'':`<i class="fl">${'abcdefgh'[f]}</i>`}${p?elf(a,p>0):''}</button>`}
@@ -356,14 +383,14 @@ function paint(slide){const R=replay(),g=R.g,moves=sel>=0&&g.s>0?Chess.legal(g).
   const line=`M${x1} ${y1}L${bx} ${by}`,tip=`M${ex} ${ey}L${bx-uy*.24} ${by+ux*.24}L${bx+uy*.24} ${by-ux*.24}Z`;
   h+=`<svg id="trace" viewBox="0 0 8 8" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${line}" stroke="#fff" stroke-width=".24"/><path d="${tip}" fill="#fff" stroke="#fff" stroke-width=".12" stroke-linejoin="round"/><path d="${line}" stroke="${c}" stroke-width=".13"/><path d="${tip}" fill="${c}"/><circle cx="${x1}" cy="${y1}" r=".16" fill="${c}" stroke="#fff" stroke-width=".06"/></g></svg>`}
  $('bd').innerHTML=h;
- if(slide&&L&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const e=$('bd').querySelector(`[data-q="${L.t}"]>svg`);if(e){e.parentNode.style.zIndex=2;e.style.setProperty('--dx',((L.f&7)-(L.t&7))*106+'%');e.style.setProperty('--dy',((L.t>>4)-(L.f>>4))*106+'%');e.classList.add('slide')}}
+ if(slide&&L&&!calm()){if(L.x){clobber(L);$('trace').classList.add('late')}const e=$('bd').querySelector(`[data-q="${L.t}"]>svg`);if(e){e.parentNode.style.zIndex=2;e.style.setProperty('--dx',((L.f&7)-(L.t&7))*106+'%');e.style.setProperty('--dy',((L.t>>4)-(L.f>>4))*106+'%');e.classList.add('slide');if(L.x)e.style.animationDelay='1.05s'}}
  const me=R.log.filter(m=>m.y>0).pop(),it=R.log.filter(m=>m.y<0).pop();$('last').innerHTML=(me?`<span class="me">You: ${told(me)}</span>`:'')+(it?`<span class="it">Computer: ${told(it)}</span>`:'')||'<span>Tap an elf to see where it can go</span>';
  $('allm').hidden=!R.log.length;$('ml').innerHTML=R.log.filter(m=>m.y>0).map((m,i)=>`<li>${told(m)}${R.log[i*2+1]?`<br>Computer: ${told(R.log[i*2+1])}`:''}</li>`).join('');
  const c=[0,8,2,2,2,1];for(const p of g.b)if(p<0&&p>-6)c[-p]--;const t=c.map((n,i)=>n>0&&i?`${n} ${NAME[i]}${n>1?'s':''}`:'').filter(Boolean);$('took').textContent=t.length?'You took: '+t.join(', '):''}
 function chess(moved){const R=replay(),w=state(R);paint(moved);$('quit').textContent='Give up this game';sure=0;if(w)return end(w);
  if(R.g.s>0){$('turn').textContent=Chess.check(R.g)?'Check! Protect your king.':S.f?'Your move':'You’re White. Your move.';return}
  busy=true;$('turn').textContent='Hmm, let me think…';const rd=round;
- setTimeout(()=>{if(rd!==round)return;const m=Chess.think(R.g,LEVEL);S.f+=A64[to64(m&127)]+A64[to64(m>>7&127)];save();busy=false;chess(true)},1000)}
+ setTimeout(()=>{if(rd!==round)return;const m=Chess.think(R.g,LEVEL);S.f+=A64[to64(m&127)]+A64[to64(m>>7&127)];save();busy=false;chess(true)},moved&&R.log[R.log.length-1]?.x&&!calm()?2100:1000)}
 $('bd').onclick=e=>{const b=e.target.closest('button');if(!b||busy||!S.x)return;const q=+b.dataset.q,R=replay();if(R.g.s<0)return;
  if(sel>=0){const m=Chess.legal(R.g).find(m=>(m&127)===sel&&(m>>7&127)===q);if(m!=null){S.f+=A64[to64(sel)]+A64[to64(q)];sel=-1;save();return chess(true)}}
  sel=R.g.b[q]>0&&sel!==q?q:-1;paint();const ck=Chess.check(R.g);
