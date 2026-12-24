@@ -130,6 +130,7 @@ const slow=s=>{for(let i=0;i<2000;i++)s=sha(s);return s};
 const open_=(b,k)=>{try{return JSON.parse(new TextDecoder().decode(unscramble(b,k)))}catch{return null}};
 const V=open_(BOX.v,sha('v:'+BOX.s));
 let CARD='';{const m=location.hash.match(/card=([\w-]+)/);try{CARD=m?m[1]:localStorage.getItem(KEY+'-card')||'';if(CARD)localStorage.setItem(KEY+'-card',CARD)}catch{CARD=m?m[1]:''}}if(TEST)CARD='';
+addEventListener('hashchange',()=>{const m=location.hash.match(/card=([\w-]+)/);if(m&&m[1]!==CARD)location.reload()});
 let S={n:0},cur='',busy=false,round=0,why='',at=0,saves=true;
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.n>=0&&s.n<N)S=s}catch{}
 {const m=location.hash.match(/^[#&]g=([1-6])(w?)$/);if(m&&+m[1]-1>S.n)S={n:+m[1]-1,w:m[2]?1:0}}
