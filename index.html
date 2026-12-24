@@ -385,7 +385,9 @@ return{start,legal,pseudo,make,undo,check,think,key,thin}})();
 
 const TRIES=5,
 // Clue 4 is the plain computer. From clue 5 on it plays like a person: greedy, and it can be tricked (see person() in engine.js)
-LEVELS={3:[{depth:2,noise:15,slip:0,slipBy:0}],4:[{greed:.9,blind:.75,fork:.6,guard:.2,behind:.1,noise:18}],5:[{greed:.9,blind:.75,fork:.6,guard:.2,behind:.1,noise:18}],6:[{greed:.88,blind:.65,fork:.5,guard:.13,behind:.08,noise:16},{greed:.85,blind:.55,fork:.38,guard:.08,behind:.05,noise:14}]};
+HARD={greed:.85,blind:.55,fork:.38,guard:.08,behind:.05,noise:14},LEVELS={3:[{depth:2,noise:15,slip:0,slipBy:0}],4:[HARD],5:[HARD],6:[HARD,{...HARD,blind:.5,fork:.32,guard:.05}]},
+// each game she loses makes the next one easier, down to the fifth try
+SOFT={greed:1,blind:1,fork:1,guard:.6,behind:.45,noise:90},level=(n,w,t)=>{const L=LEVELS[n][w];if(L.greed==null)return L;const k=Math.min(4,t)/4,o={};for(const i in L)o[i]=L[i]+(SOFT[i]-L[i])*k;return o};
 const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',to64=q=>(q>>4)*8+(q&7),to88=i=>(i>>3)*16+(i&7);
 const INK='stroke="#2b0a14" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
 // Helen's set: traditional pieces, ivory against black
@@ -467,7 +469,7 @@ function paint(slide){const R=replay(),g=R.g,moves=sel>=0&&g.s>0?Chess.legal(g).
 function chess(moved){const R=replay(),w=state(R);blame=R.g.s>0&&Chess.check(R.g)?foes(R.g,-1):[];paint(moved);$('quit').textContent='Give up this game';sure=0;if(w)return end(w);
  if(R.g.s>0){$('turn').textContent=Chess.check(R.g)?`Check! The ${names(R.g,blame)} is after your king.`:S.f?'Your move':'You’re White. Your move.';return}
  busy=true;$('turn').textContent='Hmm, let me think…';const rd=round;
- setTimeout(()=>{if(rd!==round)return;const m=Chess.think(R.g,{...LEVELS[S.n][S.w||0],last:R.last>=0?R.last>>7&127:-1},R.seen);S.f+=A64[to64(m&127)]+A64[to64(m>>7&127)];save();busy=false;chess(true)},moved&&R.log[R.log.length-1]?.x&&!calm()?2100:1000)}
+ setTimeout(()=>{if(rd!==round)return;const m=Chess.think(R.g,{...level(S.n,S.w||0,S.t||0),last:R.last>=0?R.last>>7&127:-1},R.seen);S.f+=A64[to64(m&127)]+A64[to64(m>>7&127)];save();busy=false;chess(true)},moved&&R.log[R.log.length-1]?.x&&!calm()?2100:1000)}
 $('bd').onclick=e=>{const b=e.target.closest('button');if(!b||busy||!S.x)return;const q=+b.dataset.q,R=replay();if(R.g.s<0)return;
  if(sel>=0){const m=Chess.legal(R.g).find(m=>(m&127)===sel&&(m>>7&127)===q);if(m!=null){S.f+=A64[to64(sel)]+A64[to64(q)];sel=-1;save();return chess(true)}}
  const g=R.g,ck=Chess.check(g),base=ck?foes(g,-1):[];let t;
