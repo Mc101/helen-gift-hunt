@@ -320,7 +320,7 @@ function search(g,d,a,z,ply){if(!d)return quiet(g,a,z,4);let n=0;
  for(const m of order(g,pseudo(g))){const u=make(g,m);if(check(g,-g.s)){undo(g,u);continue}n++;const w=-search(g,d-1,-z,-a,ply+1);undo(g,u);if(w>=z)return z;if(w>a)a=w}
  return n?a:check(g)?-30000+ply:0}
 // L: depth, how loosely it weighs moves (in hundredths of a pawn), how often it plays a careless move
-function think(g,L,seen){wit=false;if(L.ms&&home(g)<(L.wit?4:3)){const m=strong(g,L,seen);wit=false;return m}const l=legal(g).map(m=>{const u=make(g,m),v=-search(g,L.depth-1,-1e5,1e5,1);undo(g,u);return{m,v}});
+function think(g,L,seen){if(L.greed!=null)return person(g,L,seen);wit=false;if(L.ms&&home(g)<(L.wit?4:3)){const m=strong(g,L,seen);wit=false;return m}const l=legal(g).map(m=>{const u=make(g,m),v=-search(g,L.depth-1,-1e5,1e5,1);undo(g,u);return{m,v}});
  const top=Math.max(...l.map(x=>x.v));let c=l;
  if(top<20000&&Math.random()<L.slip){const ok=l.filter(x=>x.v>top-L.slipBy&&x.v>-20000);if(ok.length>1)return ok[Math.floor(Math.random()*ok.length)].m}
  let best=null,bv=-1e9;for(const x of c){const v=x.v>20000||x.v<-20000?x.v:x.v+Math.random()*L.noise;if(v>bv){bv=v;best=x.m}}return best}
@@ -350,6 +350,27 @@ function deep(g,d,a,z,ply,nul){if(!(++nodes&511)&&(Date.now()>stop||nodes>(wit?2
   if(v>=z){if(x<9e6||m===k){kill[ply]=m;hist[m&16383]+=d*d}if(wit){TK[ix]=hb;TM[ix]=m;TV[ix]=z;TD[ix]=d;TF[ix]=1}return z}if(v>a){a=v;bm=m}}
  if(wit&&n){TK[ix]=hb;TM[ix]=bm;TV[ix]=a;TD[ix]=d;TF[ix]=a>a0?0:2}
  return n?a:c?-30000+ply:0}
+// The human-like player. It looks at its move, her answer and its next move, but like a person: it brushes off answers that look like blunders
+// (so sacrifices work), overlooks some quiet forks, and grabs free-looking pieces without asking why they're free (so bait works).
+// L: greed, blind (sacrifices), fork, guard (moves a guard away), behind (discovered attacks) = how often it falls for each; noise = how loosely it picks between similar moves
+function person(g,L,seen){wit=false;const roll=new Map(),miss=(m,p)=>{if(!roll.has(m))roll.set(m,Math.random());return roll.get(m)<p},now=quiet(g,-1e5,1e5,4),flat=score(g);
+ // what she was already threatening: those it sees, unless the attack came from behind another piece
+ const thr=new Set;if(!check(g)){const e=g.e;g.s=-g.s;g.e=-1;for(const m of pseudo(g,true))thr.add(m&16383);g.s=-g.s;g.e=e}const lastTo=L.last==null?-1:L.last;
+ const l=legal(g).map(m=>{const x=g.b[m>>7&127],u=make(g,m),again=!!(seen&&seen(g)),q=-quiet(g,-1e5,1e5,4);undo(g,u);return{m,x,q,again,v:0}}).sort((a,b)=>b.q-a.q);let top=-1e9;
+ for(const o of l){const u=make(g,o.m),rs=legal(g);if(!rs.length){undo(g,u);if(check(g,-g.s)){return o.m}o.v=0;continue}
+  if(o.again){o.v=-40;undo(g,u);top=Math.max(top,o.v);continue}
+  const before=-score(g),dest=o.m>>7&127;let v=before;
+  const list=rs.map(r=>{const c=g.b[r>>7&127]||r>>14&7,w=make(g,r),k=check(g),y=quiet(g,-1e5,1e5,4),mate=k&&!legal(g).length;undo(g,w);return{r,c,k,y,mate}}).sort((a,b)=>a.y-b.y);
+  for(const z of list){if(z.mate){if(miss(z.r,L.blind*.15))continue;v=-25000;break}
+   if(z.y>before+90&&miss(z.r,L.blind))continue;
+   const to=z.r>>7&127;if(z.c&&to!==dest&&!thr.has(z.r&16383)&&miss(z.r,L.guard))continue; // forgot what that piece was guarding
+   if(z.c&&to!==dest&&thr.has(z.r&16383)&&lastTo>=0&&(z.r&127)!==lastTo&&miss(z.r,L.behind))continue; // didn't spot the piece behind
+   if(!z.c&&!z.k&&miss(z.r,L.fork))continue;
+   const w=make(g,z.r),t=search(g,1,-1e5,v,2);undo(g,w);if(t<v)v=t;if(v<top-L.noise-250)break}
+  undo(g,u);o.v=v;top=Math.max(top,v)}
+ // bait: a piece that looks free on a quick glance
+ const bait=l.filter(o=>o.x&&o.q>=flat+80&&o.q>=now-30&&o.v>-20000&&o.v<top-60);if(bait.length&&top<20000&&Math.random()<L.greed){bait.sort((a,b)=>b.q-a.q);return bait[0].m}
+ let best=l[0].m,bv=-1e9;for(const o of l){const v=o.v+(Math.abs(o.v)<20000?Math.random()*L.noise+(o.x?8:0):0);if(v>bv){bv=v;best=o.m}}return best}
 const home=g=>[[113,2],[114,3],[117,3],[118,2]].filter(([q,p])=>g.b[g.s>0?q-112:q]===p*g.s).length;
 function strong(g,L,seen){stop=Date.now()+L.ms;nodes=0;kill=[];hist.fill(0);wit=!!L.wit;if(wit)TK.fill(0);
  let l=legal(g).map(m=>{const u=make(g,m),again=!!(seen&&seen(g)),v=-quiet(g,-1e5,1e5,4);undo(g,u);return{m,v,again}}).sort((x,y)=>y.v-x.v),best=l[0].m;
@@ -363,8 +384,8 @@ const thin=g=>{let n=0;for(let i=0;i<120;i++){if(i&136){i+=7;continue}const a=Ma
 return{start,legal,pseudo,make,undo,check,think,key,thin}})();
 
 const TRIES=5,
-// Harder each time up to clue 6, and the two games on Christmas morning are the hardest
-LEVELS={3:[{depth:2,noise:15,slip:0,slipBy:0}],4:[{depth:3,noise:12,slip:0,slipBy:0}],5:[{depth:3,noise:12,slip:0,slipBy:0,ms:900,deep:4,wit:1}],6:[{depth:3,noise:12,slip:0,slipBy:0,ms:1000,deep:5,wit:1},{depth:3,noise:12,slip:0,slipBy:0,ms:1300,deep:20,wit:1}]};
+// Clue 4 is the plain computer. From clue 5 on it plays like a person: greedy, and it can be tricked (see person() in engine.js)
+LEVELS={3:[{depth:2,noise:15,slip:0,slipBy:0}],4:[{greed:.9,blind:.75,fork:.6,guard:.2,behind:.1,noise:18}],5:[{greed:.9,blind:.75,fork:.6,guard:.2,behind:.1,noise:18}],6:[{greed:.88,blind:.65,fork:.5,guard:.13,behind:.08,noise:16},{greed:.85,blind:.55,fork:.38,guard:.08,behind:.05,noise:14}]};
 const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',to64=q=>(q>>4)*8+(q&7),to88=i=>(i>>3)*16+(i&7);
 const INK='stroke="#2b0a14" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
 // Helen's set: traditional pieces, ivory against black
@@ -420,8 +441,8 @@ function whyNot(g,f,q){const a=Math.abs(g.b[f]),all=Chess.pseudo(g).filter(m=>(m
  if(now.length)return{t:q==null?`You’re in check from the ${names(g,now)}. That ${NAME[a]} can’t help.`:`You’re in check from the ${names(g,now)}. That move doesn’t save your king.`,l:now};
  if(Chess.legal(g).some(x=>(x&127)===f))return{t:`That would leave your king open. The ${n} would take him.`,l};
  return{t:`Your ${NAME[a]} has to stay put. If it moves, the ${n} takes your king.`,l}}
-const INTRO={3:'No Wordle yet! First, beat the computer.\nIt’s a game of chess. You play White, and there’s no clock.\n\nWin one game, then it’s on to the words.',4:'You made that look easy, so the computer stayed up all night practising.\n\nWin one game of chess, then something new.',5:'Chess first, and it’s much harder tonight.\nThe computer has been studying all day.\n\nWin one game, then five Wordles, then five connections.',6:'One last challenge from Mr and Mrs Claus.\nWin two games of chess, then one connections, one Wordle and the final code.\n\nThey’ve saved their best chess for today, so take your time.'};
-function chessGate(){const n=TRIES-(S.t||0),W={lost:['Checkmate!','The computer got you that time.'],quit:['You gave up','That one goes to the computer.'],draw:['It’s a draw','Nobody won, so it doesn’t count against you.'],won:['One down, one to go!','One more win to go. This one’s even harder.']}[over],out=n<1,left=`${n} ${n===1?'try':'tries'} left.`;
+const INTRO={3:'No Wordle yet! First, beat the computer.\nIt’s a game of chess. You play White, and there’s no clock.\n\nWin one game, then it’s on to the words.',4:'The computer plays like a person now. It gets greedy, and it can be tricked.\n\nWin one game of chess, then something new.',5:'Chess first. The computer plays like a person now.\nIt gets greedy, it forgets things, and it falls for traps.\n\nWin one game, then five Wordles, then five connections.',6:'One last challenge from Mr and Mrs Claus.\nWin two games of chess, then one connections, one Wordle and the final code.\n\nThey play like people, so set some traps and take your time.'};
+function chessGate(){const n=TRIES-(S.t||0),W={lost:['Checkmate!','The computer got you that time.'],quit:['You gave up','That one goes to the computer.'],draw:['It’s a draw','Nobody won, so it doesn’t count against you.'],won:['One down, one to go!','One more win to go. This one’s a little more careful.']}[over],out=n<1,left=`${n} ${n===1?'try':'tries'} left.`;
  $('gh').textContent=out?'Go and find Malcolm':W?W[0]:S.n===6?(S.w?'One down, one to go!':'Merry Christmas!'):`Ready for clue ${S.n+1}?`;$('got').hidden=true;
  $('gp').textContent=out?`You’re out of tries. He has a task for you.\nDo it, and he’ll give you ${S.n===6?'the word that gets you past the chess':'today’s word'}.`:W?`${W[1]}\n${left}`:n<TRIES||S.w?`${INTRO[S.n].split('\n\n')[1]}\n${left}`:`${INTRO[S.n]}\nYou can lose five times. After that, you’ll have to go and see Malcolm.`;
  $('start').hidden=out;$('start').textContent=W?'Play again':n<TRIES||S.w?'Next game':'Let’s play!'}
@@ -446,7 +467,7 @@ function paint(slide){const R=replay(),g=R.g,moves=sel>=0&&g.s>0?Chess.legal(g).
 function chess(moved){const R=replay(),w=state(R);blame=R.g.s>0&&Chess.check(R.g)?foes(R.g,-1):[];paint(moved);$('quit').textContent='Give up this game';sure=0;if(w)return end(w);
  if(R.g.s>0){$('turn').textContent=Chess.check(R.g)?`Check! The ${names(R.g,blame)} is after your king.`:S.f?'Your move':'You’re White. Your move.';return}
  busy=true;$('turn').textContent='Hmm, let me think…';const rd=round;
- setTimeout(()=>{if(rd!==round)return;const m=Chess.think(R.g,LEVELS[S.n][S.w||0],R.seen);S.f+=A64[to64(m&127)]+A64[to64(m>>7&127)];save();busy=false;chess(true)},moved&&R.log[R.log.length-1]?.x&&!calm()?2100:1000)}
+ setTimeout(()=>{if(rd!==round)return;const m=Chess.think(R.g,{...LEVELS[S.n][S.w||0],last:R.last>=0?R.last>>7&127:-1},R.seen);S.f+=A64[to64(m&127)]+A64[to64(m>>7&127)];save();busy=false;chess(true)},moved&&R.log[R.log.length-1]?.x&&!calm()?2100:1000)}
 $('bd').onclick=e=>{const b=e.target.closest('button');if(!b||busy||!S.x)return;const q=+b.dataset.q,R=replay();if(R.g.s<0)return;
  if(sel>=0){const m=Chess.legal(R.g).find(m=>(m&127)===sel&&(m>>7&127)===q);if(m!=null){S.f+=A64[to64(sel)]+A64[to64(q)];sel=-1;save();return chess(true)}}
  const g=R.g,ck=Chess.check(g),base=ck?foes(g,-1):[];let t;
