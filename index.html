@@ -18,6 +18,13 @@ button{font:800 16px/1 Nunito,system-ui,sans-serif;border:0;cursor:pointer;touch
 button:focus-visible{outline:3px solid #1b4fd1;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Helen's Christmas board: snow and pine squares in a candy cane frame */
+#chess #bd{border:9px solid #fff;border-image:repeating-linear-gradient(45deg,#fff 0 9px,#d3213f 9px 18px) 9;border-radius:0;box-shadow:0 0 0 2px #f4bb3a,0 6px 16px #0006}
+#chess #bd button{background:#f4f8fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 7v26M8.700 13.500l22.600 13M31.300 13.500l-22.600 13M16.500 9.500l3.500 3.500 3.500-3.500M16.500 30.500l3.500-3.500 3.500 3.500' fill='none' stroke='%23bcd3e6' stroke-width='1.500' stroke-linecap='round'/%3E%3C/svg%3E") center/86% no-repeat}
+#chess #bd .dk{background:#4f9c78 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 7l6 9h-3l6 8h-4l6 8H9l6-8h-4l6-8h-3z' fill='%23438a69'/%3E%3C/svg%3E") center/86% no-repeat}
+#chess #bd .was{background:#f9dd94}#chess #bd .dk.was{background:#e6b850}
+#chess #bd .to::after{background:#d3213f;box-shadow:0 0 0 2px #fff}#chess #bd .to.hit::after{background:none;border-color:#d3213f;box-shadow:inset 0 0 0 2px #fff}
+#chess #bd i{color:#0b3d2b}#chess #bd .dk i{color:#fff}#who svg{filter:none}
 </style></head><body>
 <style>
 header{text-align:center;flex:none}
@@ -359,28 +366,18 @@ const TRIES=5,
 // Harder each time up to clue 6, and the two games on Christmas morning are the hardest
 LEVELS={3:[{depth:2,noise:15,slip:0,slipBy:0}],4:[{depth:3,noise:12,slip:0,slipBy:0}],5:[{depth:3,noise:12,slip:0,slipBy:0,ms:900,deep:4,wit:1}],6:[{depth:3,noise:12,slip:0,slipBy:0,ms:1000,deep:5,wit:1},{depth:3,noise:12,slip:0,slipBy:0,ms:1300,deep:20,wit:1}]};
 const A64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',to64=q=>(q>>4)*8+(q&7),to88=i=>(i>>3)*16+(i&7);
-// The pieces are elves. Same face, different hat: pawn = bobble hat, knight = antlers and a red nose, bishop = tall slashed hat and cane,
-// rook = castle tower. The queen is Mrs Claus and the king is Mr Claus, both crowned
 const INK='stroke="#2b0a14" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"';
-function claus(a,white){const suit=white?'#d3213f':'#14694a',dark=white?'#9c1230':'#0b3d2b',o=`fill="${suit}" ${INK}`,fur=`fill="#fff" ${INK}`,gold=`fill="#f4bb3a" ${INK}`;
- const face=`<path d="M12.500 21H32.500V28Q32.500 37 22.500 37Q12.500 37 12.500 28Z" fill="#fbd3b0" ${INK}/>`,cheek='<circle cx="15.300" cy="31" r="2" fill="#f08b7d"/><circle cx="29.700" cy="31" r="2" fill="#f08b7d"/>',eyes='<circle cx="18" cy="27" r="1.400" fill="#2b0a14"/><circle cx="27" cy="27" r="1.400" fill="#2b0a14"/><g fill="none" stroke="#8a5a12" stroke-width="1.200"><circle cx="18" cy="27" r="3.500"/><circle cx="27" cy="27" r="3.500"/><path d="M21.500 26.500H23.500"/></g>';
- const body=`<path d="M4.500 44Q6 34.500 22.500 34.500Q39 34.500 40.500 44Z" ${o}/>`;
- return `<svg viewBox="0 0 45 45" aria-hidden="true">${a===6?`${body}<path d="M20 35H25V44H20Z" ${fur}/>${face}${cheek}${eyes}<path d="M10.500 25Q12 30.500 17 31.500Q22.500 29 28 31.500Q33 30.500 34.500 25Q38 38 22.500 43Q7 38 10.500 25Z" ${fur}/><path d="M15 33Q19 29.500 22.500 32.500Q26 29.500 30 33Q26 35.500 22.500 33.500Q19 35.500 15 33Z" fill="#fff" ${INK}/><circle cx="22.500" cy="30.300" r="2.300" fill="#e8695b" stroke="#2b0a14" stroke-width="1"/><path d="M11 19Q13 4 27 3.500Q38 4 39.500 16Q34 11 33.500 19Z" ${o}/><circle cx="39.500" cy="17.500" r="3.400" ${fur}/><path d="M11.500 19L10.500 9.500L16.500 13.500L22.500 6.500L28.500 13.500L34.500 9.500L33.500 19Z" ${gold}/><rect x="9" y="17" width="27" height="6" rx="3" ${fur}/>`
- :`<circle cx="22.500" cy="8.500" r="6.500" ${fur}/>${body}<path d="M14 36.500Q22.500 43 31 36.500" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M9.500 33Q4.500 12 22.500 11.500Q40.500 12 35.500 33Q32 34 31.500 29H13.500Q13 34 9.500 33Z" ${fur}/>${face}${cheek}${eyes}<path d="M12.500 25Q13 17 22.500 17Q32 17 32.500 25Q28 19.500 22.500 20Q17 19.500 12.500 25Z" ${fur}/><path d="M19.500 32.500Q22.500 36 25.500 32.500Q22.500 31.500 19.500 32.500Z" fill="#c8102e" stroke="#2b0a14" stroke-width=".8"/><path d="M12.500 17L10.500 6.500L17 11L22.500 3L28 11L34.500 6.500L32.500 17Q22.500 12.500 12.500 17Z" ${gold}/><circle cx="22.500" cy="12" r="1.900" fill="${dark}"/><path d="M11 19.500Q22.500 12.500 34 19.500" fill="none" stroke="#2b0a14" stroke-width="4.600" stroke-linecap="round"/><path d="M11 19.500Q22.500 12.500 34 19.500" fill="none" stroke="${suit}" stroke-width="2.800" stroke-linecap="round"/>`}</svg>`}
-function elf(a,white){if(a>4)return claus(a,white);const hat=white?'#fff':'#0e4a35',trim=white?'#d3213f':'#f4bb3a',coat=white?'#fff':'#0e4a35',o=`fill="${hat}" ${INK}`,b=`fill="${trim}" ${INK}`;
- const brim=`<rect x="10.5" y="18.5" width="24" height="5" rx="2.5" ${b}/>`;
- const back=a===3?`<path d="M39 43V17Q39 11 35.500 11.500" fill="none" stroke="#2b0a14" stroke-width="4.600" stroke-linecap="round"/><path d="M39 43V17Q39 11 35.500 11.500" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><path d="M39 43V17Q39 11 35.500 11.500" fill="none" stroke="#d3213f" stroke-width="2.600" stroke-dasharray="2.600 3"/>`:'';
- const top=['',
-  `<path d="M12 21Q14 7 27 5Q34 5 36 12Q30 10.500 33 21Z" ${o}/>${brim}<circle cx="36.500" cy="13" r="3.200" ${b}/>`,
-  `<path d="M16 15L12 3M13.800 9L7 7M29 15L33 3M31.200 9L38 7" fill="none" stroke="#2b0a14" stroke-width="5" stroke-linecap="round"/><path d="M16 15L12 3M13.800 9L7 7M29 15L33 3M31.200 9L38 7" fill="none" stroke="#c98a4b" stroke-width="2.600" stroke-linecap="round"/><path d="M12 22Q12 11 22.500 11Q33 11 33 22Z" ${o}/>${brim}`,
-  `<path d="M12 21Q10 10 22.500 1.500Q35 10 33 21Z" ${o}/><path d="M27.500 5.500L20.500 14" fill="none" stroke="#2b0a14" stroke-width="3" stroke-linecap="round"/><circle cx="22.500" cy="2.500" r="2.600" ${b}/>${brim}`,
-  `<path d="M10 21V4H15.500V8.500H19.700V4H25.300V8.500H29.500V4H35V21Z" ${o}/><path d="M10.500 13H34.500M18 13V18M27 13V18" fill="none" stroke="${trim}" stroke-width="1.500"/>${brim}`][a];
- const face=`<path d="M12.500 25L4 20.500Q5 28.500 13 30ZM32.500 25L41 20.500Q40 28.500 32 30Z" fill="#f3b98a" ${INK}/><path d="M12.500 22H32.500V28Q32.500 37 22.500 37Q12.500 37 12.500 28Z" fill="#f9cfa6" ${INK}/>`;
- const bits=`<circle cx="18.300" cy="27" r="1.500" fill="#2b0a14"/><circle cx="26.700" cy="27" r="1.500" fill="#2b0a14"/>${a===2?'<circle cx="22.500" cy="30" r="2.900" fill="#e8182f" stroke="#2b0a14" stroke-width="1"/>':'<path d="M19 31.500Q22.500 34.800 26 31.500" fill="none" stroke="#2b0a14" stroke-width="1.400" stroke-linecap="round"/><circle cx="15.800" cy="30.300" r="1.500" fill="#f08b7d"/><circle cx="29.200" cy="30.300" r="1.500" fill="#f08b7d"/>'}`;
- const body=`<path d="M8 44Q9 35 22.500 35Q36 35 37 44Z" fill="${coat}" ${INK}/><path d="M13 37.500L17 41.500L20 38L22.500 42L25 38L28 41.500L32 37.500" fill="none" stroke="${trim}" stroke-width="2.400" stroke-linejoin="round"/>`;
- const all=back+body+face+top+bits;
- return `<svg viewBox="0 0 45 45" aria-hidden="true">${a===1?`<g transform="translate(4 7.500) scale(.82)">${all}</g>`:all}</svg>`}
-// When one elf takes another: a Christmas weapon each, a bonk, a puff of snow
+// Helen's set: traditional pieces, ivory against black
+function elf(a,white){const f=white?'#fffaf0':'#26232e',l=white?'#2b2230':'#e9e4f2',e=white?'#2b2230':'#0d0b12',o=`fill="${f}" stroke="${e}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"`,d=`fill="none" stroke="${l}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"`,base=`<path d="M10 41Q10 36.500 14 36H31Q35 36.500 35 41Z" ${o}/>`;
+ const p=['',
+ `<path d="M18 21.500H27Q26.500 30 32 36H13Q18.500 30 18 21.500Z" ${o}/><circle cx="22.500" cy="14.500" r="6.300" ${o}/><path d="M16 21.500H29" stroke="${e}" stroke-width="3.400" stroke-linecap="round"/><path d="M16.500 21.500H28.500" ${d}/>`,
+ `<path d="M13.500 36Q13 28.500 21 23.500Q21.500 21.500 20.500 20.500Q17.500 24 13.500 24.500Q12 27 9.500 26Q6.500 24.500 8 21L13.500 12.500Q14 9.500 13.500 6L18.500 9.500L21 5.500L23.500 10Q35.500 13 34.500 28Q34.300 32.500 33 36Z" ${o}/><circle cx="16.300" cy="15.300" r="1.500" fill="${l}"/><path d="M25 13.500Q31.500 17.500 30.500 28M10.300 22.500L11.500 21.800" ${d}/>`,
+ `<path d="M18.500 27.500H26.500Q26.500 32 31.500 36H13.500Q18.500 32 18.500 27.500Z" ${o}/><path d="M22.500 8.500Q33 17 28.500 27.500H16.500Q12 17 22.500 8.500Z" ${o}/><circle cx="22.500" cy="6.500" r="2.800" ${o}/><path d="M26 14L21.500 20.500" ${d}/><path d="M15.500 28H29.500" stroke="${e}" stroke-width="3.400" stroke-linecap="round"/><path d="M16 28H29" ${d}/>`,
+ `<path d="M15.500 19H29.500L31.500 36H13.500Z" ${o}/><path d="M11 7H16V10.500H20V7H25V10.500H29V7H34V15.500L30.500 19.500H14.500L11 15.500Z" ${o}/><path d="M14 15.300H31M15.500 32H29.500" ${d}/>`,
+ `<path d="M13 30L7.500 13.500L14.800 22L15.800 9L20.500 21L22.500 6.500L24.500 21L29.200 9L30.200 22L37.500 13.500L32 30L32.500 36H12.500Z" ${o}/><g ${o}><circle cx="7.500" cy="12" r="2.500"/><circle cx="15.500" cy="7.800" r="2.500"/><circle cx="22.500" cy="5.500" r="2.500"/><circle cx="29.500" cy="7.800" r="2.500"/><circle cx="37.500" cy="12" r="2.500"/></g><path d="M14.500 28.500Q22.500 25.800 30.500 28.500M14.500 32.700Q22.500 30.500 30.500 32.700" ${d}/>`,
+ `<path d="M22.500 3V12.500M18.300 6.800H26.700" fill="none" stroke="${e}" stroke-width="5" stroke-linecap="round"/><path d="M22.500 3V12.500M18.300 6.800H26.700" fill="none" stroke="${f}" stroke-width="2.200" stroke-linecap="round"/><path d="M22.500 11.500Q27.500 12.500 25.500 19Q33 11.500 37.500 17Q40 23.500 32 30L32.500 36H12.500L13 30Q5 23.500 7.500 17Q12 11.500 19.500 19Q17.500 12.500 22.500 11.500Z" ${o}/><path d="M22.500 18V26M14.500 28.500Q22.500 25.800 30.500 28.500M14.500 32.700Q22.500 30.500 30.500 32.700" ${d}/>`][a];
+ return `<svg viewBox="0 0 45 45" aria-hidden="true">${p}${base}</svg>`}
+// When one piece takes another: a Christmas weapon each, a bonk, a puff of snow
 const ART={
  snowball:`<circle cx="22" cy="22" r="13" fill="#fff" ${INK}/><path d="M14 26Q20 33 29 29" fill="none" stroke="#a9c8e6" stroke-width="3" stroke-linecap="round"/>`,
  bell:`<path d="M10 32Q14 28 14 20Q14 9 22.500 9Q31 9 31 20Q31 28 35 32Z" fill="#f4bb3a" ${INK}/><circle cx="22.500" cy="35" r="4" fill="#d3213f" ${INK}/><path d="M22.500 9V5" ${INK}/><path d="M18.500 16Q17.500 21 17.500 25" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>`,
@@ -404,13 +401,13 @@ function clobber(L){const vq=L.k===2?(L.f>>4)*16+(L.t&7):L.t,[w,word]=WEAPON[L.a
  pow.animate([{transform:'scale(0) rotate(-18deg)',opacity:1},{transform:'scale(1.15) rotate(5deg)',opacity:1,offset:.25},{transform:'scale(1) rotate(-3deg)',opacity:1,offset:.75},{transform:'scale(1.1) rotate(-3deg)',opacity:0}],{duration:850,delay:hit-20,fill:'both'});
  for(let i=0;i<14;i++){const s=put(vq,'','bit');s.style.background=['#fff','#fff','#f4bb3a','#7fd3f7','#d3213f'][i%5];const a=i/14*6.283,d=130+Math.random()*170;s.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d*4}%,${Math.sin(a)*d*4+120}%) scale(.3)`,opacity:0}],{duration:650+Math.random()*250,delay:hit,easing:'cubic-bezier(.1,.7,.4,1)',fill:'forwards'})}
  $('bd').append(fx);$('bd').animate([{transform:'none'},{transform:'translate(3px,2px)'},{transform:'translate(-3px,-1px)'},{transform:'none'}],{duration:180,delay:hit});bonk();setTimeout(()=>fx.remove(),1500)}
-const NAME=['','pawn','knight','bishop','rook','queen','king'],WHO=['','pawn','knight','bishop','rook','Mrs Claus','Mr Claus'];
+const NAME=['','pawn','knight','bishop','rook','queen','king'],WHO=NAME;
 let sel=-1,sure=0,over='',beat=0;
 function replay(){const g=Chess.start(),seen={},log=[];let last=-1;const see=()=>{const k=Chess.key(g);return seen[k]=(seen[k]||0)+1};let rep=see();
  for(let i=0;i+1<(S.f||'').length;i+=2){const f=to88(A64.indexOf(S.f[i])),t=to88(A64.indexOf(S.f[i+1])),m=Chess.legal(g).find(m=>(m&127)===f&&(m>>7&127)===t);if(m==null){S.f=S.f.slice(0,i);break}const a=Math.abs(g.b[f]),y=g.s,un=Chess.make(g,m),x=m>>17===2?1:Math.abs(un.x);log.push({y,a,f,t,x,k:m>>17,q:m>>14&7,ch:Chess.check(g)});last=m;rep=see()}
  return{g,last,rep,log,seen:x=>!!seen[Chess.key(x)]}}
 const SQ=q=>'abcdefgh'[q&7]+((q>>4)+1);
-const told=m=>`${WHO[m.a]} ${SQ(m.f)} → ${SQ(m.t)}${m.k===1?' (castled)':''}${m.x?`, took ${m.x===5?WHO[5]:'a '+NAME[m.x]}`:''}${m.q?', now a queen':''}${m.ch?', check!':''}`;
+const told=m=>`${WHO[m.a]} ${SQ(m.f)} → ${SQ(m.t)}${m.k===1?' (castled)':''}${m.x?`, took ${'a '+NAME[m.x]}`:''}${m.q?', now a queen':''}${m.ch?', check!':''}`;
 function state(R){const g=R.g,l=Chess.legal(g);if(!l.length)return Chess.check(g)?(g.s>0?'lost':'won'):'stalemate';return R.rep>2?'repeat':g.h>99?'fifty':Chess.thin(g)?'thin':''}
 // Why a move isn't allowed, in everyday words, and which enemy elves are to blame
 const HOW=['','Pawns step forward, but take diagonally.','Knights move in an L shape.','Bishops only move diagonally, and can’t jump over anyone.','Rooks only move in straight lines, and can’t jump over anyone.','Queens go any direction, but can’t jump over anyone.','Kings move one square at a time.'];
@@ -443,7 +440,7 @@ function paint(slide){const R=replay(),g=R.g,moves=sel>=0&&g.s>0?Chess.legal(g).
   h+=`<svg id="trace" viewBox="0 0 8 8" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="${line}" stroke="#fff" stroke-width=".24"/><path d="${tip}" fill="#fff" stroke="#fff" stroke-width=".12" stroke-linejoin="round"/><path d="${line}" stroke="${c}" stroke-width=".13"/><path d="${tip}" fill="${c}"/><circle cx="${x1}" cy="${y1}" r=".16" fill="${c}" stroke="#fff" stroke-width=".06"/></g></svg>`}
  $('bd').innerHTML=h;
  if(slide&&L&&!calm()){if(L.x){clobber(L);$('trace').classList.add('late')}const e=$('bd').querySelector(`[data-q="${L.t}"]>svg`);if(e){e.parentNode.style.zIndex=2;e.style.setProperty('--dx',((L.f&7)-(L.t&7))*106+'%');e.style.setProperty('--dy',((L.t>>4)-(L.f>>4))*106+'%');e.classList.add('slide');if(L.x)e.style.animationDelay='1.05s'}}
- const me=R.log.filter(m=>m.y>0).pop(),it=R.log.filter(m=>m.y<0).pop();$('last').innerHTML=(me?`<span class="me">You: ${told(me)}</span>`:'')+(it?`<span class="it">Computer: ${told(it)}</span>`:'')||'<span>Tap one of your team to see where it can go</span>';
+ const me=R.log.filter(m=>m.y>0).pop(),it=R.log.filter(m=>m.y<0).pop();$('last').innerHTML=(me?`<span class="me">You: ${told(me)}</span>`:'')+(it?`<span class="it">Computer: ${told(it)}</span>`:'')||'<span>Tap one of your pieces to see where it can go</span>';
  $('allm').hidden=!R.log.length;$('ml').innerHTML=R.log.filter(m=>m.y>0).map((m,i)=>`<li>${told(m)}${R.log[i*2+1]?`<br>Computer: ${told(R.log[i*2+1])}`:''}</li>`).join('');
  const c=[0,8,2,2,2,1];for(const p of g.b)if(p<0&&p>-6)c[-p]--;const t=c.map((n,i)=>n>0&&i?`${n} ${NAME[i]}${n>1?'s':''}`:'').filter(Boolean);$('took').textContent=t.length?'You took: '+t.join(', '):''}
 function chess(moved){const R=replay(),w=state(R);blame=R.g.s>0&&Chess.check(R.g)?foes(R.g,-1):[];paint(moved);$('quit').textContent='Give up this game';sure=0;if(w)return end(w);
@@ -456,10 +453,10 @@ $('bd').onclick=e=>{const b=e.target.closest('button');if(!b||busy||!S.x)return;
  if(sel>=0&&g.b[q]<=0){const w=whyNot(g,sel,q);blame=w.l.length?w.l:base;t=w.t}
  else{sel=g.b[q]>0&&sel!==q?q:-1;blame=base;
   if(sel<0)t=g.b[q]<0?`That’s the computer’s ${NAME[-g.b[q]]}. Tap one of your own first.`:ck?`Check! The ${names(g,base)} is after your king.`:'Your move';
-  else if(Chess.legal(g).some(m=>(m&127)===sel))t=g.b[sel]>4?`${WHO[g.b[sel]]}, your ${NAME[g.b[sel]]}. Tap a green spot.`:`Your ${NAME[g.b[sel]]}. Tap a green spot.`;else{const w=whyNot(g,sel);if(w.l.length)blame=w.l;t=w.t}}
+  else if(Chess.legal(g).some(m=>(m&127)===sel))t=`Your ${NAME[g.b[sel]]}. Tap a red spot.`;else{const w=whyNot(g,sel);if(w.l.length)blame=w.l;t=w.t}}
  paint();$('turn').textContent=t;
  $('bd').querySelector(`[data-q="${q}"]`)?.focus({preventScroll:true})};
-$('who').innerHTML=NAME.slice(1).map((n,i)=>`<li>${elf(i+1,true)}${n[0].toUpperCase()+n.slice(1)}${i>3?`<br>${WHO[i+1]}`:''}</li>`).join('');
+$('who').innerHTML=NAME.slice(1).map((n,i)=>`<li>${elf(i+1,true)}${n[0].toUpperCase()+n.slice(1)}</li>`).join('');
 $('quit').onclick=()=>{if(busy)return;if(!sure){sure=1;$('quit').textContent='Sure? It uses up a try';setTimeout(()=>{if(sure){sure=0;$('quit').textContent='Give up this game'}},4000);return}sure=0;end('quit')};
 $('wordf').onsubmit=e=>{e.preventDefault();if($('wordi').value.trim().toLowerCase()!==(P.mw||P.w)){$('werr').textContent='That’s not it. Ask him again!';$('wordi').value='';$('wordi').focus();return}
  $('wordi').value='';$('werr').textContent='';S=P.mw?{n:S.n,k:S.k,g:[],d:0,x:0,w:P.ch}:{n:S.n,k:S.k,g:[],d:1};beat=0;save();draw();scrollTo(0,0)};
@@ -527,7 +524,7 @@ $('go').onclick=()=>{if(busy||OPENS[S.n+1]>Date.now())return;busy=true;$('done')
 $('kb').onclick=e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)};
 addEventListener('keydown',e=>{if($('ask').open||inCh()||e.metaKey||e.ctrlKey||e.altKey||(e.key==='Enter'&&e.target.tagName==='BUTTON'))return;press(e.key.length===1?e.key.toLowerCase():e.key)});
 // Reset, behind a PIN (only its hash is here)
-const PIN='7d7d979129b52426d82502ad1a914d6b85da2f7ff2681d9ad285ee70081ee929';
+const PIN='c16c05c53e6cfb7316ed47cf9db24f30d2190311ed53b084b456693cc1d00b12';
 $('reset').onclick=()=>{if(busy)return;$('pin').value='';$('perr').textContent='';$('ask').showModal();$('pin').focus()};
 $('no').onclick=()=>$('ask').close();
 $('pinf').onsubmit=e=>{e.preventDefault();let h='trail-pin:'+$('pin').value.trim();for(let i=0;i<2000;i++)h=sha(h);
