@@ -198,7 +198,8 @@ const goal=()=>{if(!P.m)return P.w;const w=P.m[S.j].split(' ');return w[S.v%w.le
 // Clues 3 to 6: after a wipe she gets another unfinished word. If only one is left, a spare with the same first letter
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const left=()=>P.m.map((_,j)=>j).filter(j=>!(S.o>>j&1));
-function jumble(){if(!P.m||S.n<2)return;const l=left().filter(j=>j!==S.j);if(l.length)S.j=pick(l);else S.v=(S.v+1)%3}
+function jumble(){if(!P.m||!P.q||S.n<2)return; // words stay the same after a miss; only connections boards swap
+ const l=left().filter(j=>j!==S.j);if(l.length)S.j=pick(l);else S.v=(S.v+1)%3}
 const score=(g,a)=>{const r=Array(5).fill('x'),l=[...a];for(let i=0;i<5;i++)if(g[i]===a[i]){r[i]='g';l[i]=0}for(let i=0;i<5;i++)if(r[i]==='x'){const j=l.indexOf(g[i]);if(j>=0){r[i]='y';l[j]=0}}return r};
 const say={g:'right spot',y:'wrong spot',x:'not in the word'};
 const tiles=(w,r)=>[0,1,2,3,4].map(i=>`<div class="t ${r?r[i]:w[i]?'f':''}" style="--i:${i}" ${r?`role="img" aria-label="${w[i]}, ${say[r[i]]}"`:''}>${w[i]||''}</div>`).join('');
@@ -501,7 +502,7 @@ $('cxok').onclick=()=>{if(busy||cxp.length!==4||!S.x)return;const key=[...cxp].s
  if(S.e>=4){busy=true;setTimeout(()=>{if(rd!==round)return;busy=false;wipe('tries')},1300)}};
 function stageText(){const c=P.s[S.y||0],y=S.y||0,rule='Sixteen words hide four groups of four.\n',[h,p]=S.n===4?['Checkmate! Now for the connections','No Wordle this morning. '+rule+'\nFive boards. 75 seconds and four mistakes each.\nToo slow, and the elves swap your board!\n\nToday’s word stays hidden until you finish all five.']
  :S.n===5?(c==='w'?['Checkmate! Now for the words','Five Wordles, then five connections.\nToday’s word stays hidden until you finish them all.\n\nSix tries, 40 seconds each.\nToo slow, and the elves swap your word!']:['Words done! Now the connections',rule+'\nFive boards. 75 seconds and four mistakes each.\n\nFinish all five and today’s word is yours.'])
- :c==='q'?['Checkmate! Now for the connections',rule+'Just one board. 75 seconds and four mistakes.\n\nAfter that, one Wordle and the final code.']:c==='w'?['Now for one Wordle','Six tries, 40 seconds.\n\nThen only the final code is left.']:['The very last one',$('gp').textContent];
+ :c==='q'?['Checkmate! Now for the connections',rule+'Just one board. 75 seconds and four mistakes.\n\nAfter that, one Wordle and the final code.']:c==='w'?['Now for one Wordle','Six tries, 40 seconds.\nToo slow? You get the same word again.\n\nThen only the final code is left.']:['The very last one',$('gp').textContent];
  $('gh').textContent=h;$('gp').textContent=p}
 function draw(){const d=!!S.d,last=S.n===N-1;const gate=!d&&!S.x,on=!d&&!gate;document.body.classList.toggle("won",d);document.body.classList.toggle('fin',d&&last);$('fin').hidden=!(d&&last);if(d&&last){finale();return void document.body.classList.add('nokb')}document.body.classList.toggle("nokb",!on);
  $('gate').hidden=!gate;$('time').hidden=!on||inCh();if(inCh())document.body.classList.add('nokb');lights();$('kb').hidden=$('msg').hidden=!on||inCh();$('play').hidden=!on;$('chess').hidden=!inCh();$('cx').hidden=!on||!P.q||inCh();if(P.q){$('kb').hidden=true;document.body.classList.add('nokb')}$('key').hidden=!on||!!P.c||!!P.q||inCh();$('board').hidden=!!P.c||!!P.q||inCh();$('cipher').hidden=!P.c||inCh();$('nudge').hidden=!on||!P.c||inCh();$('done').hidden=!d;
@@ -514,7 +515,7 @@ function draw(){const d=!!S.d,last=S.n===N-1;const gate=!d&&!S.x,on=!d&&!gate;do
   const i=bits(S.o),mix=P.m&&S.n>1;$('got').hidden=!P.m||P.m.length<2;if(P.m){$('got').innerHTML=P.m.map((w,j)=>`<div class="t ${S.o>>j&1?'g'+(P.s?' tick':''):''}">${S.o>>j&1?(P.s?'✓':w[0]):''}</div>`).join('');
    if(!why){$('gh').textContent=i?`${i} down, ${P.m.length-i} to go`:`Ready for clue ${S.n+1}?`;
     $('gp').textContent=i?(P.s?'Done ones stay done. Today’s word stays hidden till the end.':'You keep the first letter.')+'\nThe clock starts when you tap.':P.q?'No Wordle today. Sixteen words hide four groups of four.\nFind all four and you win a letter.\nFive boards, five letters, and they spell your clue.\n\n75 seconds and four mistakes each.\nToo slow, and the elves swap your board!':'This clue is five words deep.\nSolve each one and keep its first letter.\nThe five letters spell your clue.\n\nSix tries, 40 seconds each.\nToo slow, and the elves wipe your board!'}
-   else $('gp').textContent=P.s?`The elves swapped your ${P.q?'board':'word'}.\nHere comes a different one!${P.m.length>1?'\nThe ones you’ve finished are safe.':''}`:mix?'The elves shuffled your words.\nHere comes a different one!\nYour letters are safe.':'The elves wiped that word.\nSame answer, fresh clock. Your letters are safe.'}
+   else $('gp').textContent=P.s&&!P.q?'Same word, fresh clock.\nUse what you’ve already worked out!':P.s?`The elves swapped your ${P.q?'board':'word'}.\nHere comes a different one!${P.m.length>1?'\nThe ones you’ve finished are safe.':''}`:mix?'The elves shuffled your words.\nHere comes a different one!\nYour letters are safe.':'The elves wiped that word.\nSame answer, fresh clock. Your letters are safe.'}
   if(beat&&!why)$('gh').textContent=P.c?'You did it! Now crack the code':P.q?'Checkmate! Now for the connections':'Checkmate! Now for the words';
   if(P.s&&!why&&!i)stageText();
   $('start').textContent=why?'Try again':i?(P.q?'Next board!':'Next word!'):'Let’s get hunting!';return}
